@@ -1,0 +1,3984 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster Pro - Productivity Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2196F3;
+            --primary-dark: #1976D2;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f44336;
+            --dark: #333;
+            --light: #f5f7fa;
+            --white: #ffffff;
+            --gray: #666;
+            --light-gray: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 8px 15px rgba(0, 0, 0, 0.15);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --dark: #fff;
+            --light: #1a1a2e;
+            --white: #16213e;
+            --gray: #aaa;
+            --light-gray: #2d3748;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Mobile Navigation */
+        .mobile-nav-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 0.5rem;
+            border: none;
+            background: transparent;
+            transition: var(--transition);
+        }
+
+        .mobile-nav-toggle span {
+            width: 24px;
+            height: 3px;
+            background: var(--dark);
+            margin: 3px 0;
+            transition: var(--transition);
+            border-radius: 2px;
+        }
+
+        .mobile-nav-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .mobile-nav-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-nav-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        .nav-item {
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            background: none;
+            border: none;
+            font-size: 1rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .action-btn {
+            padding: 0.75rem;
+            border: none;
+            border-radius: var(--radius);
+            background: var(--white);
+            color: var(--dark);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Welcome Screen */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .welcome-modal {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 3rem;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .welcome-step {
+            display: none;
+        }
+
+        .welcome-step.active {
+            display: block;
+        }
+
+        .step-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .step-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .step-description {
+            font-size: 1.1rem;
+            color: var(--gray);
+            margin-bottom: 2rem;
+        }
+
+        .welcome-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--dark);
+            border: 2px solid var(--light-gray);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* View Panels */
+        .view-panel {
+            display: none;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        /* Dashboard */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .dashboard-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .dashboard-subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .stat-card:nth-child(2)::before {
+            background: var(--success);
+        }
+
+        .stat-card:nth-child(3)::before {
+            background: var(--warning);
+        }
+
+        .stat-card:nth-child(4)::before {
+            background: var(--danger);
+        }
+
+        .stat-card:nth-child(5)::before {
+            background: #9C27B0;
+        }
+
+        .stat-card:nth-child(6)::before {
+            background: #607D8B;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card:nth-child(2) .stat-value {
+            color: var(--success);
+        }
+
+        .stat-card:nth-child(3) .stat-value {
+            color: var(--warning);
+        }
+
+        .stat-card:nth-child(4) .stat-value {
+            color: var(--danger);
+        }
+
+        .stat-card:nth-child(5) .stat-value {
+            color: #9C27B0;
+        }
+
+        .stat-card:nth-child(6) .stat-value {
+            color: #607D8B;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .stat-subtext {
+            font-size: 0.85rem;
+            color: var(--gray);
+            border-top: 1px solid var(--light-gray);
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .action-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-card:hover .action-icon {
+            color: white;
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .action-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .weekdays-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .weekday-item {
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .weekday-item.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Week/Day Views */
+        .navigation-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .nav-selector {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+
+        .content-area {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        /* Schedule */
+        .time-range-selector {
+            margin-bottom: 2rem;
+        }
+
+        .time-slots {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .time-slot {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            align-items: center;
+        }
+
+        .time-label {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .time-content {
+            min-height: 40px;
+            padding: 0.5rem;
+            border: 2px dashed var(--light-gray);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--gray);
+        }
+
+        .time-content:hover {
+            border-color: var(--primary);
+            background: rgba(33, 150, 243, 0.1);
+        }
+
+        /* Enhanced Timer */
+        .timer-container {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+        }
+        
+        .timer-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(33, 150, 243, 0.05), transparent);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            z-index: -1;
+            transition: all 0.5s ease;
+        }
+        
+        .timer-background.active {
+            background: radial-gradient(circle at center, rgba(33, 150, 243, 0.1), transparent);
+            transform: scale(1.02);
+        }
+
+        .timer-mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius);
+            background: var(--white);
+            color: var(--dark);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            flex: 1;
+            min-width: 120px;
+            max-width: 150px;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .mode-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+        
+        /* Timer Presets */
+        .timer-presets {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .timer-presets h4 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+            font-size: 1rem;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+        
+        .preset-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        
+        .preset-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--light-gray);
+            border-radius: 25px;
+            background: var(--white);
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            font-weight: 500;
+            min-width: 90px;
+        }
+        
+        .preset-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-1px) scale(1.05);
+        }
+        
+        .preset-btn.active {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+        
+        /* Focus Mode Overlay */
+        .focus-mode-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .focus-mode-overlay.active {
+            display: flex;
+        }
+        
+        .focus-mode-content {
+            text-align: center;
+            color: white;
+            max-width: 500px;
+            padding: 2rem;
+        }
+        
+        .focus-timer-display {
+            font-size: 6rem;
+            font-weight: 300;
+            margin: 2rem 0;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+        
+        .focus-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .focus-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .focus-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .timer-circle {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0deg, var(--light-gray) 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem auto;
+            position: relative;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+        
+        .timer-circle.running {
+            animation: timerPulse 2s ease-in-out infinite;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 30px rgba(33, 150, 243, 0.3);
+        }
+        
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .timer-circle.work {
+            background: conic-gradient(var(--primary) var(--progress, 0deg), var(--light-gray) 0deg);
+        }
+
+        .timer-circle.short-break {
+            background: conic-gradient(var(--success) var(--progress, 0deg), var(--light-gray) 0deg);
+        }
+
+        .timer-circle.long-break {
+            background: conic-gradient(var(--warning) var(--progress, 0deg), var(--light-gray) 0deg);
+        }
+
+        .timer-inner {
+            width: 220px;
+            height: 220px;
+            background: linear-gradient(135deg, var(--white) 0%, rgba(255, 255, 255, 0.95) 100%);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                inset 0 4px 8px rgba(0, 0, 0, 0.05),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .timer-inner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: timerShimmer 3s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .timer-circle.running .timer-inner::before {
+            opacity: 1;
+        }
+        
+        @keyframes timerShimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .timer-display {
+            font-size: 3.5rem;
+            font-weight: 300;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .timer-display.counting {
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(33, 150, 243, 0.3);
+        }
+        
+        .timer-display.last-minute {
+            color: var(--danger);
+            animation: urgentBlink 1s ease-in-out infinite;
+        }
+        
+        @keyframes urgentBlink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.7; }
+        }
+
+        .timer-mode-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .timer-settings {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .setting-label {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .setting-input {
+            padding: 0.5rem;
+            border: 2px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .setting-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .timer-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-item {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-text {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.25rem;
+        }
+
+        .notification-banner {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-hover);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification-banner.show {
+            transform: translateX(0);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 4px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: progressShine 2s infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chart-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .chart-title {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Button Warning Style */
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .mobile-nav-toggle {
+                display: flex;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--white);
+                box-shadow: var(--shadow);
+                flex-direction: column;
+                padding: 1rem;
+                gap: 0.5rem;
+                z-index: 99;
+            }
+
+            .nav-menu.mobile-open {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+                text-align: center;
+                padding: 0.75rem 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-container {
+                padding: 1rem;
+            }
+
+            .timer-circle {
+                width: 200px;
+                height: 200px;
+            }
+
+            .timer-inner {
+                width: 160px;
+                height: 160px;
+            }
+
+            .timer-display {
+                font-size: 2.2rem;
+            }
+
+            .timer-mode-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .mode-btn {
+                min-width: 200px;
+                max-width: 300px;
+            }
+
+            .timer-controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .timer-controls .btn {
+                min-width: 150px;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .notification-banner {
+                right: 10px;
+                left: 10px;
+                transform: translateY(-100px);
+            }
+
+            .notification-banner.show {
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .navbar {
+                padding: 1rem;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+
+            .timer-circle {
+                width: 180px;
+                height: 180px;
+            }
+
+            .timer-inner {
+                width: 140px;
+                height: 140px;
+            }
+
+            .timer-display {
+                font-size: 2rem;
+            }
+
+            .timer-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-modal {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+
+            .btn {
+                padding: 0.6rem 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .timer-circle {
+                width: 160px;
+                height: 160px;
+            }
+
+            .timer-inner {
+                width: 120px;
+                height: 120px;
+            }
+
+            .timer-display {
+                font-size: 1.8rem;
+            }
+
+            .mode-btn {
+                min-width: 100%;
+                margin-bottom: 0.5rem;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--gray);
+            font-style: italic;
+            padding: 2rem;
+        }
+
+        /* Target Items */
+        .target-item {
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: var(--radius);
+            border: 2px dashed var(--light-gray);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .target-item:hover {
+            border-color: var(--primary);
+            background: rgba(33, 150, 243, 0.1);
+        }
+
+        .add-target {
+            color: var(--gray);
+            justify-content: center;
+        }
+
+        .target-item.completed {
+            background: rgba(76, 175, 80, 0.1);
+            border-color: var(--success);
+            text-decoration: line-through;
+            color: var(--gray);
+        }
+
+        .target-item.active {
+            background: var(--white);
+            border: 2px solid var(--primary);
+            color: var(--dark);
+        }
+
+        .target-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .target-btn {
+            padding: 0.25rem 0.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .target-btn.complete {
+            background: var(--success);
+            color: white;
+        }
+
+        .target-btn.delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .target-input {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+
+        .target-input:focus {
+            outline: none;
+        }
+
+        /* Reset Options */
+        .reset-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--white);
+        }
+
+        .reset-option:hover {
+            border-color: var(--primary);
+            background: rgba(33, 150, 243, 0.05);
+        }
+
+        .reset-option input[type="checkbox"] {
+            margin: 0;
+            transform: scale(1.2);
+            accent-color: var(--primary);
+        }
+
+        .reset-option-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .reset-option-content strong {
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .reset-option-content small {
+            color: var(--gray);
+            line-height: 1.3;
+        }
+
+        .reset-option input[type="checkbox"]:checked+.reset-option-content strong {
+            color: var(--primary);
+        }
+    </style>
+</head>
+
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-rocket"></i> TaskMaster Pro
+            </div>
+
+            <div class="nav-menu">
+                <button class="nav-item active" data-view="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </button>
+                <button class="nav-item" data-view="week">
+                    <i class="fas fa-calendar-week"></i> Week
+                </button>
+                <button class="nav-item" data-view="day">
+                    <i class="fas fa-calendar-day"></i> Day
+                </button>
+                <button class="nav-item" data-view="schedule">
+                    <i class="fas fa-clock"></i> Schedule
+                </button>
+                <button class="nav-item" data-view="timer">
+                    <i class="fas fa-stopwatch"></i> Timer
+                </button>
+                <button class="nav-item" data-view="stats">
+                    <i class="fas fa-chart-line"></i> Stats
+                </button>
+            </div>
+
+            <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle navigation menu"
+                aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="nav-actions">
+                <button class="action-btn" id="export-btn" title="Export Report" aria-label="Export Report">
+                    <i class="fas fa-download"></i>
+                </button>
+                <button class="action-btn" id="theme-toggle" title="Toggle Theme" aria-label="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="action-btn" id="reset-btn" title="Reset Data" aria-label="Reset Data">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Screen (Only shows on first visit) -->
+    <div class="welcome-overlay hidden" id="welcome-screen">
+        <div class="welcome-modal">
+            <!-- Step 1 -->
+            <div class="welcome-step active" id="step-1">
+                <div class="step-icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <h2 class="step-title">📊 Dashboard Overview</h2>
+                <p class="step-description">
+                    Your main control center that shows all your productivity metrics in real-time.
+                    Track total tasks, completion rates, focus time, streaks, and overall productivity score.
+                    Everything updates automatically as you work, giving you instant insights into your performance.
+                </p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="welcome-step" id="step-2">
+                <div class="step-icon">
+                    <i class="fas fa-calendar-week"></i>
+                </div>
+                <h2 class="step-title">🗓️ Planning & Organization</h2>
+                <p class="step-description">
+                    <strong>Week:</strong> First, set up your timeline by choosing number of weeks and date range.
+                    Then navigate between weeks to set weekly targets and goals.<br><br>
+                    <strong>Day:</strong> Daily tasks are automatically created based on your week setup.
+                    Navigate between days to set specific daily targets.<br><br>
+                    <strong>Schedule:</strong> Plan your daily schedule with customizable time ranges and task
+                    allocation.
+                </p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="welcome-step" id="step-3">
+                <div class="step-icon">
+                    <i class="fas fa-stopwatch"></i>
+                </div>
+                <h2 class="step-title">🍅 Focus Timer & Analytics</h2>
+                <p class="step-description">
+                    <strong>Timer:</strong> Use the built-in Pomodoro technique timer for focused 25-minute work
+                    sessions.
+                    Track your focus time and completed sessions.<br><br>
+                    <strong>Stats:</strong> View beautiful analytics charts showing daily comparisons,
+                    weekly progress, productivity trends, and completion rates. Export professional reports anytime.
+                </p>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="welcome-step" id="step-4">
+                <div class="step-icon">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <h2 class="step-title">🚀 Ready to Start!</h2>
+                <p class="step-description">
+                    You're all set! Start by setting up your weeks in the Week tab,
+                    then add your daily tasks and begin your productivity journey.
+                    Use the timer for focused work sessions and watch your stats grow!
+                </p>
+            </div>
+
+            <div class="welcome-buttons">
+                <button class="btn btn-ghost hidden" id="welcome-prev">Previous</button>
+                <button class="btn btn-ghost" id="welcome-skip">Skip</button>
+                <button class="btn btn-primary" id="welcome-next">Next</button>
+                <button class="btn btn-primary hidden" id="welcome-finish">
+                    <i class="fas fa-rocket"></i> Start
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Dashboard View -->
+        <div class="view-panel active" id="dashboard-panel">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Dashboard</h1>
+                <p class="dashboard-subtitle">Your productivity command center</p>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-card" onclick="app.switchView('week')">
+                    <div class="action-icon">
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <div class="action-title">Plan Week</div>
+                    <p>Set up your weekly targets</p>
+                </div>
+                <div class="action-card" onclick="app.switchView('day')">
+                    <div class="action-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="action-title">Add Data</div>
+                    <p>Create daily tasks</p>
+                </div>
+                <div class="action-card" onclick="app.switchView('timer')">
+                    <div class="action-icon">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="action-title">Start Focus</div>
+                    <p>Begin a focus session</p>
+                </div>
+                <div class="action-card" onclick="app.generateReport()">
+                    <div class="action-icon">
+                        <i class="fas fa-file-export"></i>
+                    </div>
+                    <div class="action-title">Export</div>
+                    <p>Download your report</p>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div style="height: 1px; background: var(--light-gray); margin: 2rem 0;"></div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-tasks">0</div>
+                    <div class="stat-label">TOTAL TASKS</div>
+                    <div class="stat-subtext" id="completed-today">COMPLETED 0-0 today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completion-rate">0%</div>
+                    <div class="stat-label">SUCCESS RATE</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="focus-time">0%</div>
+                    <div class="stat-label">FOCUS TIME</div>
+                    <div class="stat-subtext" id="focus-sessions">0-0 sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="streak-days">0</div>
+                    <div class="stat-label">DAY STREAK</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="productivity-score">0%</div>
+                    <div class="stat-label">PRODUCTIVITY</div>
+                    <div class="stat-subtext">= Site change</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Week View -->
+        <div class="view-panel" id="week-panel">
+            <h2 style="text-align: center; margin-bottom: 2rem;">📅 Week Planning</h2>
+
+            <div id="week-setup-prompt">
+                <div class="content-area">
+                    <h3>Setup Your Weeks</h3>
+                    <p>Configure your planning timeline to get started</p>
+                    <button class="btn btn-primary" id="setup-weeks-btn" style="margin-top: 1rem;">
+                        <i class="fas fa-calendar-plus"></i> Setup Weeks
+                    </button>
+                </div>
+            </div>
+
+            <div id="week-content" class="hidden">
+                <div class="navigation-controls">
+                    <button class="btn btn-ghost" id="prev-week">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <select class="nav-selector" id="week-selector">
+                        <!-- Options populated by JS -->
+                    </select>
+                    <button class="btn btn-ghost" id="next-week">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="content-area">
+                    <h3 id="week-title">Week 1</h3>
+                    <p id="week-dates">Date range will appear here</p>
+                    <div style="margin-top: 2rem;">
+                        <h4>Weekly Targets</h4>
+                        <div id="weekly-targets-container">
+                            <div class="target-item add-target" onclick="addWeeklyTarget()">
+                                <i class="fas fa-plus"></i> Click to add weekly targets and goals
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day View -->
+        <div class="view-panel" id="day-panel">
+            <h2 style="text-align: center; margin-bottom: 2rem;">📆 Daily Planning</h2>
+
+            <div id="day-setup-prompt">
+                <div class="content-area">
+                    <h3>Setup Required</h3>
+                    <p>Please setup your weeks first to enable daily planning</p>
+                </div>
+            </div>
+
+            <div id="day-content" class="hidden">
+                <div class="navigation-controls">
+                    <button class="btn btn-ghost" id="prev-day">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <select class="nav-selector" id="day-selector">
+                        <!-- Options populated by JS -->
+                    </select>
+                    <button class="btn btn-ghost" id="next-day">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="content-area">
+                    <h3 id="day-title">Day 1</h3>
+                    <p id="day-date">Date will appear here</p>
+                    <div style="margin-top: 2rem;">
+                        <h4>Daily Tasks</h4>
+                        <div id="daily-tasks-container">
+                            <div class="target-item add-target" onclick="addDailyTask()">
+                                <i class="fas fa-plus"></i> Click to add today's tasks
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule View -->
+        <div class="view-panel" id="schedule-panel">
+            <h2 style="text-align: center; margin-bottom: 2rem;">⏰ Schedule</h2>
+
+            <div class="time-range-selector">
+                <label for="time-range" class="form-label">Select Time Range:</label>
+                <select id="time-range" class="form-input">
+                    <option value="6-18">Working Hours (6 AM - 6 PM)</option>
+                    <option value="8-17">Business Hours (8 AM - 5 PM)</option>
+                    <option value="10-25" selected>Extended Day (10 AM - 1 AM Next Day)</option>
+                    <option value="0-24">Full Day (12 AM - 12 AM)</option>
+                </select>
+            </div>
+
+            <div class="time-slots" id="time-slots-container">
+                <!-- Time slots will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Timer View -->
+        <div class="view-panel" id="timer-panel">
+            <h2 style="text-align: center; margin-bottom: 2rem;">🍅 Enhanced Pomodoro Timer</h2>
+
+            <div class="timer-container">
+                <div class="timer-background" id="timer-background"></div>
+                
+                <!-- Timer Presets -->
+                <div class="timer-presets">
+                    <h4><i class="fas fa-bookmark"></i> Quick Presets</h4>
+                    <div class="preset-buttons">
+                        <button class="preset-btn" data-preset="pomodoro">🍅 Pomodoro</button>
+                        <button class="preset-btn" data-preset="deep-work">🧠 Deep Work</button>
+                        <button class="preset-btn" data-preset="sprint">⚡ Sprint</button>
+                        <button class="preset-btn" data-preset="custom">⚙️ Custom</button>
+                    </div>
+                </div>
+                
+                <!-- Mode Selector -->
+                <div class="timer-mode-selector">
+                    <button class="mode-btn active" data-mode="work">
+                        🍅 Work Session
+                    </button>
+                    <button class="mode-btn" data-mode="short-break">
+                        ☕ Short Break
+                    </button>
+                    <button class="mode-btn" data-mode="long-break">
+                        🛋️ Long Break
+                    </button>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+
+                <!-- Timer Circle -->
+                <div class="timer-circle work" id="timer-circle">
+                    <div class="timer-inner">
+                        <div class="timer-display" id="timer-display">25:00</div>
+                        <div class="timer-mode-label" id="timer-mode-label">WORK SESSION</div>
+                    </div>
+                </div>
+
+                <!-- Timer Controls -->
+                <div class="timer-controls">
+                    <button class="btn btn-primary" id="timer-start">
+                        <i class="fas fa-play"></i> Start Session
+                    </button>
+                    <button class="btn btn-warning hidden" id="timer-pause">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="btn btn-ghost" id="timer-reset">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                    <button class="btn btn-ghost" id="timer-skip">
+                        <i class="fas fa-forward"></i> Skip
+                    </button>
+                    <button class="btn btn-success" id="focus-mode-btn">
+                        <i class="fas fa-eye"></i> Focus Mode
+                    </button>
+                </div>
+
+                <!-- Session Stats -->
+                <div class="timer-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="sessions-today">0</span>
+                        <span class="stat-text">Today</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="current-streak">0</span>
+                        <span class="stat-text">Streak</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="total-focus-time">0h</span>
+                        <span class="stat-text">Focus Time</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="current-session">1/4</span>
+                        <span class="stat-text">Session</span>
+                    </div>
+                </div>
+
+                <!-- Timer Settings -->
+                <div class="timer-settings">
+                    <h4><i class="fas fa-cog"></i> Timer Settings</h4>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label class="setting-label">Work Duration (minutes)</label>
+                            <input type="number" class="setting-input" id="work-duration" value="25" min="1" max="60">
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">Short Break (minutes)</label>
+                            <input type="number" class="setting-input" id="short-break-duration" value="5" min="1" max="30">
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">Long Break (minutes)</label>
+                            <input type="number" class="setting-input" id="long-break-duration" value="15" min="1" max="60">
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">Sessions Until Long Break</label>
+                            <input type="number" class="setting-input" id="sessions-until-long-break" value="4" min="2" max="8">
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="auto-start-breaks" checked> Auto-start breaks
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="sound-notifications" checked> Sound notifications
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">Ambient Sound</label>
+                            <select class="setting-input" id="ambient-sound">
+                                <option value="none">None</option>
+                                <option value="rain">🌧️ Rain</option>
+                                <option value="forest">🌲 Forest</option>
+                                <option value="ocean">🌊 Ocean</option>
+                                <option value="cafe">☕ Cafe</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="focus-reminders" checked> Focus reminders
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Focus Mode Overlay -->
+        <div class="focus-mode-overlay" id="focus-mode-overlay">
+            <div class="focus-mode-content">
+                <h2><i class="fas fa-eye"></i> Focus Mode</h2>
+                <p>Distraction-free timer experience</p>
+                <div class="focus-timer-display" id="focus-timer-display">25:00</div>
+                <div class="focus-controls">
+                    <button class="focus-btn" id="focus-pause">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="focus-btn" id="focus-exit">
+                        <i class="fas fa-times"></i> Exit Focus
+                    </button>
+                </div>
+                <div style="margin-top: 2rem; font-size: 0.9rem; opacity: 0.7;">
+                    <p>Press <kbd>Space</kbd> to pause/resume • <kbd>Esc</kbd> to exit</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Banner -->
+        <div class="notification-banner" id="notification-banner">
+            <div id="notification-content"></div>
+        </div>
+
+        <!-- Stats View -->
+        <div class="view-panel" id="stats-panel">
+            <h2 style="text-align: center; margin-bottom: 2rem;">📈 Statistics</h2>
+
+            <div id="stats-empty-state" class="empty-state">
+                <i class="fas fa-chart-line" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                <h3>No Data Yet</h3>
+                <p>Complete some tasks and focus sessions to see your analytics</p>
+            </div>
+
+            <div id="charts-container" class="charts-grid hidden">
+                <div class="chart-card">
+                    <h3 class="chart-title">Daily Comparison</h3>
+                    <div class="chart-container">
+                        <canvas id="daily-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3 class="chart-title">Weekly Focus</h3>
+                    <div class="chart-container">
+                        <canvas id="weekly-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3 class="chart-title">Productivity Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="trends-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3 class="chart-title">Completion Rate</h3>
+                    <div class="chart-container">
+                        <canvas id="productivity-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Week Setup Modal -->
+    <div class="modal" id="week-setup-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-calendar-plus"></i> Setup Your Weeks</h3>
+            </div>
+
+            <div class="form-group">
+                <label for="weeks-count" class="form-label">Number of Weeks:</label>
+                <input type="number" id="weeks-count" class="form-input" min="1" max="12" value="4"
+                    placeholder="How many weeks?">
+            </div>
+
+            <div class="form-group">
+                <label for="start-date" class="form-label">Start Date:</label>
+                <input type="date" id="start-date" class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label for="end-date" class="form-label">End Date:</label>
+                <input type="date" id="end-date" class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Active Days (Select your working days):</label>
+                <div class="weekdays-grid">
+                    <div class="weekday-item selected" data-day="1">Mon</div>
+                    <div class="weekday-item selected" data-day="2">Tue</div>
+                    <div class="weekday-item selected" data-day="3">Wed</div>
+                    <div class="weekday-item selected" data-day="4">Thu</div>
+                    <div class="weekday-item selected" data-day="5">Fri</div>
+                    <div class="weekday-item" data-day="6">Sat</div>
+                    <div class="weekday-item" data-day="0">Sun</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+                <button class="btn btn-ghost" id="cancel-setup">Cancel</button>
+                <button class="btn btn-primary" id="confirm-setup">
+                    <i class="fas fa-check"></i> Setup Weeks
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Target Modal -->
+    <div class="modal" id="target-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="target-modal-title">
+                    <i class="fas fa-plus"></i> Add Weekly Target
+                </h3>
+            </div>
+
+            <div class="form-group">
+                <label for="target-title" class="form-label">Target Title</label>
+                <input type="text" id="target-title" class="form-input" placeholder="Enter weekly target...">
+            </div>
+
+            <div class="form-group">
+                <label for="target-category" class="form-label">Category</label>
+                <select id="target-category" class="form-input">
+                    <option value="study">📚 Study</option>
+                    <option value="work">💼 Work</option>
+                    <option value="health">🏃 Health</option>
+                    <option value="personal">👤 Personal</option>
+                    <option value="other">📌 Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="target-priority" class="form-label">Priority</label>
+                <select id="target-priority" class="form-input">
+                    <option value="low">🟢 Low</option>
+                    <option value="medium">🟡 Medium</option>
+                    <option value="high">🔴 High</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="target-description" class="form-label">Description (Optional)</label>
+                <textarea id="target-description" class="form-input" rows="3"
+                    placeholder="Add details about this target..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+                <button class="btn btn-ghost" onclick="closeTargetModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTarget()">
+                    <i class="fas fa-plus"></i> Add Target
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Modal -->
+    <div class="modal" id="reset-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-undo-alt" style="color: var(--primary);"></i> Reset Options</h3>
+                <p style="margin: 0.5rem 0 0 0; color: #666; font-size: 0.9rem;">Choose what you'd like to reset. You
+                    can export your data first as a backup.</p>
+            </div>
+
+            <!-- Export Backup Section -->
+            <div style="background: rgba(33, 150, 243, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <h4 style="margin: 0 0 0.5rem 0; color: var(--primary);">
+                    <i class="fas fa-download"></i> Backup Your Data
+                </h4>
+                <p style="margin: 0 0 1rem 0; font-size: 0.9rem; color: #666;">
+                    Export your data before resetting to keep a backup copy.
+                </p>
+                <button class="btn btn-primary" id="backup-before-reset" style="font-size: 0.9rem;">
+                    <i class="fas fa-download"></i> Export Backup
+                </button>
+            </div>
+
+            <!-- Reset Options -->
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="margin: 0 0 1rem 0;">Select what to reset:</h4>
+
+                <div style="display: grid; gap: 0.75rem;">
+                    <label class="reset-option">
+                        <input type="checkbox" id="reset-tasks" checked>
+                        <span class="reset-option-content">
+                            <strong><i class="fas fa-tasks"></i> Tasks & Targets</strong>
+                            <small>All daily tasks, weekly targets, and completion status</small>
+                        </span>
+                    </label>
+
+                    <label class="reset-option">
+                        <input type="checkbox" id="reset-stats">
+                        <span class="reset-option-content">
+                            <strong><i class="fas fa-chart-line"></i> Statistics & Progress</strong>
+                            <small>Focus time, streaks, daily/weekly stats, and analytics data</small>
+                        </span>
+                    </label>
+
+                    <label class="reset-option">
+                        <input type="checkbox" id="reset-schedule">
+                        <span class="reset-option-content">
+                            <strong><i class="fas fa-calendar-alt"></i> Week Setup</strong>
+                            <small>Week configuration, date ranges, and planning timeline</small>
+                        </span>
+                    </label>
+
+                    <label class="reset-option">
+                        <input type="checkbox" id="reset-settings">
+                        <span class="reset-option-content">
+                            <strong><i class="fas fa-cog"></i> Settings & Preferences</strong>
+                            <small>Theme, welcome screen status, timer settings, and app preferences</small>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div style="display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem;">
+                <button class="btn btn-ghost" id="select-all-reset" style="font-size: 0.8rem; padding: 0.5rem 1rem;">
+                    Select All
+                </button>
+                <button class="btn btn-ghost" id="select-none-reset" style="font-size: 0.8rem; padding: 0.5rem 1rem;">
+                    Select None
+                </button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button class="btn btn-ghost" id="cancel-reset">Cancel</button>
+                <button class="btn" id="confirm-reset" style="background: var(--warning); color: white;" disabled>
+                    <i class="fas fa-undo-alt"></i> Reset Selected
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TaskMasterApp {
+            constructor() {
+                this.data = {
+                    tasks: [],
+                    completedTasks: 0,
+                    focusTime: 0,
+                    pomodoroSessions: 0,
+                    streak: 0,
+                    weekSetup: null,
+                    weeklyTargets: {},
+                    dailyTasks: {},
+                    dailyStats: {}, // Track daily activity: { 'YYYY-MM-DD': { tasks: 0, completed: 0, focusMinutes: 0 } }
+                    weeklyStats: {} // Track weekly activity: { 'week-0': { tasks: 0, completed: 0, focusMinutes: 0 } }
+                };
+
+                this.currentView = 'dashboard';
+                this.currentWeek = 0;
+                this.currentDay = 0;
+                this.currentStep = 1;
+                
+                // Enhanced Timer Properties
+                this.timer = {
+                    currentMode: 'work',
+                    currentPreset: 'pomodoro',
+                    isRunning: false,
+                    isPaused: false,
+                    seconds: 1500,
+                    totalSeconds: 1500,
+                    interval: null,
+                    sessionCount: 0,
+                    completedSessions: 0,
+                    streak: 0,
+                    focusMode: false,
+                    lastMinuteWarning: false,
+                    presets: {
+                        pomodoro: { work: 25, shortBreak: 5, longBreak: 15, sessions: 4 },
+                        'deep-work': { work: 45, shortBreak: 10, longBreak: 30, sessions: 3 },
+                        sprint: { work: 15, shortBreak: 3, longBreak: 10, sessions: 6 },
+                        custom: { work: 25, shortBreak: 5, longBreak: 15, sessions: 4 }
+                    },
+                    settings: {
+                        workDuration: 25,
+                        shortBreakDuration: 5,
+                        longBreakDuration: 15,
+                        sessionsUntilLongBreak: 4,
+                        autoStartBreaks: true,
+                        soundNotifications: true,
+                        ambientSound: 'none',
+                        focusReminders: true
+                    },
+                    ambientAudio: null
+                };
+                
+                this.charts = {};
+
+                this.loadData();
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.checkFirstVisit();
+                this.setupSchedule();
+                this.updateDashboard();
+                this.updateTimerStats(); // Initialize timer stats
+
+                if (this.data.weekSetup) {
+                    this.showWeekContent();
+                    this.showDayContent();
+                }
+            }
+
+            loadData() {
+                const savedData = localStorage.getItem('taskmaster-data');
+                if (savedData) {
+                    const loadedData = JSON.parse(savedData);
+                    this.data = { ...this.data, ...loadedData };
+
+                    // Data migration: Add missing fields for existing users
+                    if (!this.data.dailyStats) {
+                        this.data.dailyStats = {};
+                    }
+                    if (!this.data.weeklyStats) {
+                        this.data.weeklyStats = {};
+                    }
+                    if (!this.data.weeklyTargets) {
+                        this.data.weeklyTargets = {};
+                    }
+                    if (!this.data.dailyTasks) {
+                        this.data.dailyTasks = {};
+                    }
+
+                    // Legacy data migration: Convert UTC ISO date strings to local YYYY-MM-DD format
+                    if (this.data.weekSetup && this.data.weekSetup.startDate) {
+                        const startDate = this.data.weekSetup.startDate;
+                        // Check if it's a legacy ISO string (contains 'T' or 'Z')
+                        if (startDate.includes('T') || startDate.includes('Z')) {
+                            // Convert from ISO to local YYYY-MM-DD format
+                            const legacyDate = new Date(startDate);
+                            this.data.weekSetup.startDate = this.getLocalDateString(legacyDate);
+                            // Save the migrated data immediately
+                            this.saveData();
+                            console.log('Migrated legacy date format:', startDate, '->', this.data.weekSetup.startDate);
+                        }
+                    }
+                }
+                
+                // Load timer settings
+                this.loadTimerSettings();
+            }
+
+            saveData() {
+                localStorage.setItem('taskmaster-data', JSON.stringify(this.data));
+            }
+
+            toggleMobileNav() {
+                const navMenu = document.querySelector('.nav-menu');
+                const navToggle = document.getElementById('mobile-nav-toggle');
+
+                navMenu.classList.toggle('mobile-open');
+                navToggle.classList.toggle('active');
+
+                // Update aria-expanded for accessibility
+                const isExpanded = navMenu.classList.contains('mobile-open');
+                navToggle.setAttribute('aria-expanded', isExpanded.toString());
+
+                // Close menu when clicking navigation items
+                if (isExpanded) {
+                    const navItems = document.querySelectorAll('.nav-item');
+                    navItems.forEach(item => {
+                        item.addEventListener('click', () => {
+                            navMenu.classList.remove('mobile-open');
+                            navToggle.classList.remove('active');
+                            navToggle.setAttribute('aria-expanded', 'false');
+                        }, { once: true });
+                    });
+                }
+            }
+
+            showModal(modalId) {
+                document.getElementById(modalId).classList.add('active');
+            }
+
+            closeModal(modalId) {
+                document.getElementById(modalId).classList.remove('active');
+            }
+
+            toggleTheme() {
+                const body = document.body;
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+                body.setAttribute('data-theme', newTheme);
+
+                const icon = document.querySelector('#theme-toggle i');
+                icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+                localStorage.setItem('taskmaster-theme', newTheme);
+            }
+
+            setupEventListeners() {
+                // Navigation
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const view = item.dataset.view;
+                        this.switchView(view);
+                    });
+                });
+
+                // Theme toggle
+                document.getElementById('theme-toggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+
+                // Welcome navigation
+                document.getElementById('welcome-next').addEventListener('click', () => {
+                    this.nextWelcomeStep();
+                });
+
+                document.getElementById('welcome-prev').addEventListener('click', () => {
+                    this.prevWelcomeStep();
+                });
+
+                document.getElementById('welcome-skip').addEventListener('click', () => {
+                    this.finishWelcome();
+                });
+
+                document.getElementById('welcome-finish').addEventListener('click', () => {
+                    this.finishWelcome();
+                });
+
+                // Week setup
+                document.getElementById('setup-weeks-btn').addEventListener('click', () => {
+                    this.showWeekSetupModal();
+                });
+
+                document.getElementById('confirm-setup').addEventListener('click', () => {
+                    this.processWeekSetup();
+                });
+
+                document.getElementById('cancel-setup').addEventListener('click', () => {
+                    this.closeModal('week-setup-modal');
+                });
+
+                // Weekday selection
+                document.querySelectorAll('.weekday-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        item.classList.toggle('selected');
+                    });
+                });
+
+                // Week/Day navigation
+                document.getElementById('prev-week')?.addEventListener('click', () => {
+                    this.navigateWeek(-1);
+                });
+
+                document.getElementById('next-week')?.addEventListener('click', () => {
+                    this.navigateWeek(1);
+                });
+
+                document.getElementById('prev-day')?.addEventListener('click', () => {
+                    this.navigateDay(-1);
+                });
+
+                document.getElementById('next-day')?.addEventListener('click', () => {
+                    this.navigateDay(1);
+                });
+
+                // Enhanced Timer Events
+                document.getElementById('timer-start').addEventListener('click', () => {
+                    this.startTimer();
+                });
+
+                document.getElementById('timer-pause').addEventListener('click', () => {
+                    this.pauseTimer();
+                });
+
+                document.getElementById('timer-reset').addEventListener('click', () => {
+                    this.resetTimer();
+                });
+                
+                document.getElementById('timer-skip').addEventListener('click', () => {
+                    this.skipTimer();
+                });
+
+                // Mode selector buttons
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (!this.timer.isRunning) {
+                            this.switchTimerMode(btn.dataset.mode);
+                        }
+                    });
+                });
+
+                // Settings inputs
+                document.getElementById('work-duration').addEventListener('change', (e) => {
+                    this.timer.settings.workDuration = parseInt(e.target.value);
+                    if (this.timer.currentMode === 'work' && !this.timer.isRunning) {
+                        this.updateTimerDisplay();
+                    }
+                    this.saveTimerSettings();
+                });
+
+                document.getElementById('short-break-duration').addEventListener('change', (e) => {
+                    this.timer.settings.shortBreakDuration = parseInt(e.target.value);
+                    if (this.timer.currentMode === 'short-break' && !this.timer.isRunning) {
+                        this.updateTimerDisplay();
+                    }
+                    this.saveTimerSettings();
+                });
+
+                document.getElementById('long-break-duration').addEventListener('change', (e) => {
+                    this.timer.settings.longBreakDuration = parseInt(e.target.value);
+                    if (this.timer.currentMode === 'long-break' && !this.timer.isRunning) {
+                        this.updateTimerDisplay();
+                    }
+                    this.saveTimerSettings();
+                });
+
+                document.getElementById('sessions-until-long-break').addEventListener('change', (e) => {
+                    this.timer.settings.sessionsUntilLongBreak = parseInt(e.target.value);
+                    this.saveTimerSettings();
+                });
+
+                document.getElementById('auto-start-breaks').addEventListener('change', (e) => {
+                    this.timer.settings.autoStartBreaks = e.target.checked;
+                    this.saveTimerSettings();
+                });
+
+                document.getElementById('sound-notifications').addEventListener('change', (e) => {
+                    this.timer.settings.soundNotifications = e.target.checked;
+                    this.saveTimerSettings();
+                });
+                
+                // Ambient sound setting
+                document.getElementById('ambient-sound').addEventListener('change', (e) => {
+                    this.timer.settings.ambientSound = e.target.value;
+                    this.updateAmbientSound();
+                    this.saveTimerSettings();
+                });
+                
+                // Focus reminders setting
+                document.getElementById('focus-reminders').addEventListener('change', (e) => {
+                    this.timer.settings.focusReminders = e.target.checked;
+                    this.saveTimerSettings();
+                });
+                
+                // Timer preset buttons
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.applyPreset(btn.dataset.preset);
+                    });
+                });
+                
+                // Focus mode controls
+                document.getElementById('focus-mode-btn').addEventListener('click', () => {
+                    this.enterFocusMode();
+                });
+                
+                document.getElementById('focus-exit').addEventListener('click', () => {
+                    this.exitFocusMode();
+                });
+                
+                document.getElementById('focus-pause').addEventListener('click', () => {
+                    if (this.timer.isRunning) {
+                        this.pauseTimer();
+                    } else {
+                        this.startTimer();
+                    }
+                });
+                
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (this.timer.focusMode) {
+                        if (e.code === 'Space') {
+                            e.preventDefault();
+                            if (this.timer.isRunning) {
+                                this.pauseTimer();
+                            } else {
+                                this.startTimer();
+                            }
+                        } else if (e.code === 'Escape') {
+                            e.preventDefault();
+                            this.exitFocusMode();
+                        }
+                    } else if (!document.activeElement.matches('input, textarea, select')) {
+                        if (e.code === 'Space') {
+                            e.preventDefault();
+                            if (this.timer.isRunning) {
+                                this.pauseTimer();
+                            } else {
+                                this.startTimer();
+                            }
+                        } else if (e.code === 'KeyF') {
+                            e.preventDefault();
+                            this.enterFocusMode();
+                        } else if (e.code === 'KeyR') {
+                            e.preventDefault();
+                            this.resetTimer();
+                        }
+                    }
+                });
+
+                // Schedule
+                document.getElementById('time-range').addEventListener('change', (e) => {
+                    this.updateSchedule(e.target.value);
+                });
+
+                // Mobile navigation
+                document.getElementById('mobile-nav-toggle').addEventListener('click', () => {
+                    this.toggleMobileNav();
+                });
+
+                // Export - Direct generation without modal
+                document.getElementById('export-btn').addEventListener('click', () => {
+                    this.generateReport();
+                });
+
+                // Reset
+                document.getElementById('reset-btn').addEventListener('click', () => {
+                    this.showModal('reset-modal');
+                });
+
+                document.getElementById('confirm-reset').addEventListener('click', () => {
+                    this.resetEverything();
+                });
+
+                document.getElementById('cancel-reset').addEventListener('click', () => {
+                    this.closeModal('reset-modal');
+                });
+                
+                // Reset modal helper buttons
+                document.getElementById('select-all-reset').addEventListener('click', () => {
+                    document.querySelectorAll('#reset-modal input[type="checkbox"]').forEach(cb => {
+                        cb.checked = true;
+                    });
+                    this.updateResetButton();
+                });
+                
+                document.getElementById('select-none-reset').addEventListener('click', () => {
+                    document.querySelectorAll('#reset-modal input[type="checkbox"]').forEach(cb => {
+                        cb.checked = false;
+                    });
+                    this.updateResetButton();
+                });
+                
+                // Update reset button state when checkboxes change
+                document.querySelectorAll('#reset-modal input[type="checkbox"]').forEach(cb => {
+                    cb.addEventListener('change', () => {
+                        this.updateResetButton();
+                    });
+                });
+                
+                // Backup before reset
+                document.getElementById('backup-before-reset').addEventListener('click', () => {
+                    this.generateReport();
+                });
+            }
+
+            checkFirstVisit() {
+                // Always show welcome screen if user hasn't completed it
+                const hasVisited = localStorage.getItem('taskmaster-visited');
+                if (!hasVisited) {
+                    document.getElementById('welcome-screen').classList.remove('hidden');
+                }
+
+                // For development/testing: uncomment next line to always show welcome
+                // document.getElementById('welcome-screen').classList.remove('hidden');
+            }
+
+            nextWelcomeStep() {
+                if (this.currentStep < 4) {
+                    this.currentStep++;
+                    this.updateWelcomeStep();
+                }
+            }
+
+            prevWelcomeStep() {
+                if (this.currentStep > 1) {
+                    this.currentStep--;
+                    this.updateWelcomeStep();
+                }
+            }
+
+            updateWelcomeStep() {
+                document.querySelectorAll('.welcome-step').forEach(step => {
+                    step.classList.remove('active');
+                });
+
+                document.getElementById(`step-${this.currentStep}`).classList.add('active');
+
+                const prevBtn = document.getElementById('welcome-prev');
+                const nextBtn = document.getElementById('welcome-next');
+                const finishBtn = document.getElementById('welcome-finish');
+
+                prevBtn.classList.toggle('hidden', this.currentStep === 1);
+                nextBtn.classList.toggle('hidden', this.currentStep === 4);
+                finishBtn.classList.toggle('hidden', this.currentStep !== 4);
+            }
+
+            finishWelcome() {
+                document.getElementById('welcome-screen').classList.add('hidden');
+                localStorage.setItem('taskmaster-visited', 'true');
+            }
+
+            switchView(viewName) {
+                // Update navigation
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector(`[data-view="${viewName}"]`).classList.add('active');
+
+                // Update panels
+                document.querySelectorAll('.view-panel').forEach(panel => {
+                    panel.classList.remove('active');
+                });
+                document.getElementById(`${viewName}-panel`).classList.add('active');
+
+                this.currentView = viewName;
+
+                // Initialize view-specific content
+                if (viewName === 'stats') {
+                    this.updateDashboard(); // Ensure charts state is updated
+                    // Delay chart initialization to ensure DOM is ready
+                    setTimeout(() => {
+                        this.initializeCharts();
+                    }, 100);
+                }
+            }
+
+            showWeekSetupModal() {
+                // Set default dates
+                const today = new Date();
+                const startDate = new Date(today.getTime() + 24 * 60 * 60 * 1000); // Tomorrow
+                const endDate = new Date(today.getTime() + 28 * 24 * 60 * 60 * 1000); // 4 weeks later
+
+                document.getElementById('start-date').value = startDate.toISOString().split('T')[0];
+                document.getElementById('end-date').value = endDate.toISOString().split('T')[0];
+
+                this.showModal('week-setup-modal');
+            }
+
+            processWeekSetup() {
+                const startDate = new Date(document.getElementById('start-date').value);
+                const endDate = new Date(document.getElementById('end-date').value);
+                const weeksCount = parseInt(document.getElementById('weeks-count').value);
+                const activeDays = Array.from(document.querySelectorAll('.weekday-item.selected'))
+                    .map(item => parseInt(item.dataset.day));
+
+                if (!startDate || !endDate || weeksCount < 1) {
+                    // Show inline validation error
+                    const errorDiv = document.getElementById('week-setup-error') || document.createElement('div');
+                    errorDiv.id = 'week-setup-error';
+                    errorDiv.style.cssText = 'color: var(--warning); text-align: center; margin-top: 1rem; font-weight: 500;';
+                    errorDiv.textContent = 'Please fill in all required fields';
+                    document.querySelector('#week-setup-modal .modal-content').appendChild(errorDiv);
+                    setTimeout(() => errorDiv.remove(), 3000);
+                    return;
+                }
+
+                // Store dates as local yyyy-mm-dd strings to avoid timezone issues
+                const formatLocalDate = (date) => {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+                    return `${year}-${month}-${day}`;
+                };
+
+                this.data.weekSetup = {
+                    startDate: formatLocalDate(startDate),
+                    endDate: formatLocalDate(endDate),
+                    weeksCount,
+                    activeDays
+                };
+
+                this.saveData();
+                this.showWeekContent();
+                this.showDayContent();
+                this.closeModal('week-setup-modal');
+                this.updateDashboard();
+            }
+
+            showWeekContent() {
+                if (!this.data.weekSetup) return;
+
+                document.getElementById('week-setup-prompt').classList.add('hidden');
+                document.getElementById('week-content').classList.remove('hidden');
+
+                this.generateWeekSelector();
+                this.updateWeekDisplay();
+            }
+
+            showDayContent() {
+                if (!this.data.weekSetup) return;
+
+                document.getElementById('day-setup-prompt').classList.add('hidden');
+                document.getElementById('day-content').classList.remove('hidden');
+
+                this.generateDaySelector();
+                this.updateDayDisplay();
+            }
+
+            generateWeekSelector() {
+                const selector = document.getElementById('week-selector');
+                selector.innerHTML = '';
+
+                const startDate = new Date(this.data.weekSetup.startDate + 'T00:00:00');
+
+                for (let i = 0; i < this.data.weekSetup.weeksCount; i++) {
+                    const weekStart = new Date(startDate);
+                    weekStart.setDate(startDate.getDate() + (i * 7));
+                    const weekEnd = new Date(weekStart);
+                    weekEnd.setDate(weekStart.getDate() + 6);
+
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `Week ${i + 1}: ${this.formatDate(weekStart)} - ${this.formatDate(weekEnd)}`;
+                    selector.appendChild(option);
+                }
+
+                selector.addEventListener('change', (e) => {
+                    this.currentWeek = parseInt(e.target.value);
+                    this.updateWeekDisplay();
+                });
+            }
+
+            generateDaySelector() {
+                const selector = document.getElementById('day-selector');
+                selector.innerHTML = '';
+
+                const startDate = new Date(this.data.weekSetup.startDate + 'T00:00:00');
+                const totalDays = this.data.weekSetup.weeksCount * 7;
+
+                for (let i = 0; i < totalDays; i++) {
+                    const date = new Date(startDate);
+                    date.setDate(startDate.getDate() + i);
+
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `Day ${i + 1}: ${this.formatDate(date)}`;
+                    selector.appendChild(option);
+                }
+
+                selector.addEventListener('change', (e) => {
+                    this.currentDay = parseInt(e.target.value);
+                    this.updateDayDisplay();
+                });
+            }
+
+            updateWeekDisplay() {
+                if (!this.data.weekSetup) return;
+
+                const startDate = new Date(this.data.weekSetup.startDate + 'T00:00:00');
+                const weekStart = new Date(startDate);
+                weekStart.setDate(startDate.getDate() + (this.currentWeek * 7));
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekStart.getDate() + 6);
+
+                document.getElementById('week-title').textContent = `Week ${this.currentWeek + 1}`;
+                document.getElementById('week-dates').textContent =
+                    `${this.formatDate(weekStart)} - ${this.formatDate(weekEnd)}`;
+
+                this.displayWeeklyTargets();
+            }
+
+            updateDayDisplay() {
+                if (!this.data.weekSetup) return;
+
+                const startDate = new Date(this.data.weekSetup.startDate + 'T00:00:00');
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + this.currentDay);
+
+                document.getElementById('day-title').textContent = `Day ${this.currentDay + 1}`;
+                document.getElementById('day-date').textContent = this.formatDate(date);
+
+                this.displayDailyTasks();
+            }
+
+            navigateWeek(direction) {
+                if (!this.data.weekSetup) return;
+
+                const newWeek = this.currentWeek + direction;
+                if (newWeek >= 0 && newWeek < this.data.weekSetup.weeksCount) {
+                    this.currentWeek = newWeek;
+                    document.getElementById('week-selector').value = this.currentWeek;
+                    this.updateWeekDisplay();
+                }
+            }
+
+            navigateDay(direction) {
+                if (!this.data.weekSetup) return;
+
+                const totalDays = this.data.weekSetup.weeksCount * 7;
+                const newDay = this.currentDay + direction;
+                if (newDay >= 0 && newDay < totalDays) {
+                    this.currentDay = newDay;
+                    document.getElementById('day-selector').value = this.currentDay;
+                    this.updateDayDisplay();
+                }
+            }
+
+            setupSchedule() {
+                // Set dropdown to default and sync with schedule
+                document.getElementById('time-range').value = '10-25';
+                this.updateSchedule('10-25'); // Default: Extended Day (10 AM - 1 AM Next Day)
+            }
+
+            updateSchedule(range) {
+                const [startHour, endHour] = range.split('-').map(h => parseInt(h));
+                const container = document.getElementById('time-slots-container');
+                container.innerHTML = '';
+
+                for (let hour = startHour; hour < endHour; hour++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'time-slot';
+
+                    const actualHour = hour >= 24 ? hour - 24 : hour;
+                    const nextDay = hour >= 24 ? ' (+1)' : '';
+
+                    slot.innerHTML = `
+                        <div class="time-label">${this.formatTime(actualHour)}${nextDay}</div>
+                        <div class="time-content" onclick="this.textContent = this.textContent === 'Click to add task' ? 'Task added!' : 'Click to add task'">
+                            Click to add task
+                        </div>
+                    `;
+
+                    container.appendChild(slot);
+                }
+            }
+
+            formatTime(hour) {
+                if (hour === 0) return '12:00 AM';
+                if (hour < 12) return `${hour}:00 AM`;
+                if (hour === 12) return '12:00 PM';
+                return `${hour - 12}:00 PM`;
+            }
+
+            formatDate(date) {
+                return date.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            }
+
+            // Enhanced Timer Methods
+            startTimer() {
+                this.timer.isRunning = true;
+                this.timer.isPaused = false;
+                this.timer.lastMinuteWarning = false;
+
+                // Update UI
+                document.getElementById('timer-start').classList.add('hidden');
+                document.getElementById('timer-pause').classList.remove('hidden');
+                document.getElementById('timer-circle').classList.add('running');
+                document.getElementById('timer-background').classList.add('active');
+                
+                // Start ambient sound if enabled
+                this.updateAmbientSound();
+
+                this.timer.interval = setInterval(() => {
+                    this.timer.seconds--;
+                    this.updateTimerDisplay();
+                    this.updateProgress();
+                    
+                    // Last minute warning
+                    if (this.timer.seconds <= 60 && !this.timer.lastMinuteWarning && this.timer.currentMode === 'work') {
+                        this.timer.lastMinuteWarning = true;
+                        document.getElementById('timer-display').classList.add('last-minute');
+                        if (this.timer.focusMode) {
+                            document.getElementById('focus-timer-display').classList.add('last-minute');
+                        }
+                        if (this.timer.settings.focusReminders) {
+                            this.showNotification('⏰ One minute remaining! Stay focused!', 'warning');
+                        }
+                    }
+
+                    if (this.timer.seconds <= 0) {
+                        this.completeTimer();
+                    }
+                }, 1000);
+            }
+
+            pauseTimer() {
+                this.timer.isRunning = false;
+                this.timer.isPaused = true;
+                
+                clearInterval(this.timer.interval);
+                document.getElementById('timer-start').classList.remove('hidden');
+                document.getElementById('timer-pause').classList.add('hidden');
+                document.getElementById('timer-circle').classList.remove('running');
+                document.getElementById('timer-background').classList.remove('active');
+                
+                // Stop ambient sound
+                if (this.timer.ambientAudio) {
+                    this.timer.ambientAudio.stop();
+                    this.timer.ambientAudio = null;
+                }
+                
+                // Update focus mode controls
+                if (this.timer.focusMode) {
+                    document.getElementById('focus-pause').innerHTML = '<i class="fas fa-play"></i> Resume';
+                }
+            }
+
+            resetTimer() {
+                clearInterval(this.timer.interval);
+                this.timer.isRunning = false;
+                this.timer.isPaused = false;
+                this.timer.lastMinuteWarning = false;
+                
+                this.setTimerForCurrentMode();
+                this.updateTimerDisplay();
+                this.updateProgress();
+                
+                // Reset UI states
+                document.getElementById('timer-start').classList.remove('hidden');
+                document.getElementById('timer-pause').classList.add('hidden');
+                document.getElementById('timer-circle').classList.remove('running');
+                document.getElementById('timer-background').classList.remove('active');
+                document.getElementById('timer-display').classList.remove('counting', 'last-minute');
+                
+                // Stop ambient sound
+                if (this.timer.ambientAudio) {
+                    this.timer.ambientAudio.stop();
+                    this.timer.ambientAudio = null;
+                }
+                
+                // Update focus mode controls
+                if (this.timer.focusMode) {
+                    document.getElementById('focus-pause').innerHTML = '<i class="fas fa-play"></i> Start';
+                    document.getElementById('focus-timer-display').classList.remove('last-minute');
+                }
+                
+                document.querySelector('#timer-start').innerHTML = '<i class="fas fa-play"></i> Start Session';
+            }
+            
+            skipTimer() {
+                if (this.timer.isRunning) {
+                    clearInterval(this.timer.interval);
+                }
+                this.completeTimer();
+            }
+
+            setTimerForCurrentMode() {
+                let minutes;
+                switch (this.timer.currentMode) {
+                    case 'work':
+                        minutes = this.timer.settings.workDuration;
+                        break;
+                    case 'short-break':
+                        minutes = this.timer.settings.shortBreakDuration;
+                        break;
+                    case 'long-break':
+                        minutes = this.timer.settings.longBreakDuration;
+                        break;
+                }
+                this.timer.seconds = minutes * 60;
+                this.timer.totalSeconds = minutes * 60;
+            }
+
+            switchTimerMode(mode) {
+                if (this.timer.isRunning) return;
+
+                this.timer.currentMode = mode;
+                this.setTimerForCurrentMode();
+                this.updateTimerDisplay();
+                this.updateModeUI();
+                this.updateProgress();
+            }
+
+            updateModeUI() {
+                // Update mode buttons
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelector(`[data-mode="${this.timer.currentMode}"]`).classList.add('active');
+
+                // Update timer circle class
+                const circle = document.getElementById('timer-circle');
+                circle.className = `timer-circle ${this.timer.currentMode}`;
+
+                // Update mode label
+                const labels = {
+                    'work': 'WORK SESSION',
+                    'short-break': 'SHORT BREAK',
+                    'long-break': 'LONG BREAK'
+                };
+                document.getElementById('timer-mode-label').textContent = labels[this.timer.currentMode];
+                
+                // Update start button text
+                const startTexts = {
+                    'work': 'Start Work',
+                    'short-break': 'Start Break',
+                    'long-break': 'Start Break'
+                };
+                document.querySelector('#timer-start').innerHTML = `<i class="fas fa-play"></i> ${startTexts[this.timer.currentMode]}`;
+            }
+
+            updateTimerDisplay() {
+                const minutes = Math.floor(this.timer.seconds / 60);
+                const seconds = this.timer.seconds % 60;
+                const timeStr = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                document.getElementById('timer-display').textContent = timeStr;
+                
+                // Update focus mode display if active
+                if (this.timer.focusMode) {
+                    document.getElementById('focus-timer-display').textContent = timeStr;
+                }
+                
+                // Add counting animation class
+                if (this.timer.isRunning) {
+                    document.getElementById('timer-display').classList.add('counting');
+                } else {
+                    document.getElementById('timer-display').classList.remove('counting', 'last-minute');
+                }
+            }
+
+            updateProgress() {
+                const progress = ((this.timer.totalSeconds - this.timer.seconds) / this.timer.totalSeconds) * 100;
+                const progressDeg = (progress / 100) * 360;
+                
+                document.getElementById('progress-fill').style.width = progress + '%';
+                document.getElementById('timer-circle').style.setProperty('--progress', progressDeg + 'deg');
+            }
+
+            completeTimer() {
+                clearInterval(this.timer.interval);
+                this.timer.isRunning = false;
+                this.timer.isPaused = false;
+
+                const wasWorkSession = this.timer.currentMode === 'work';
+                
+                if (wasWorkSession) {
+                    // Completed a work session
+                    this.timer.completedSessions++;
+                    this.timer.sessionCount++;
+                    this.data.pomodoroSessions++;
+                    this.data.focusTime += this.timer.settings.workDuration;
+                    
+                    // Track daily focus time
+                    this.updateDailyStats('focus', this.timer.settings.workDuration);
+                    
+                    // Show completion notification
+                    this.showNotification('🍅 Work session completed! Great job!', 'success');
+                    
+                    // Auto-transition to break
+                    if (this.timer.settings.autoStartBreaks) {
+                        setTimeout(() => {
+                            this.autoTransitionToBreak();
+                        }, 2000);
+                    } else {
+                        this.autoTransitionToBreak();
+                    }
+                } else {
+                    // Completed a break
+                    this.showNotification('⏰ Break finished! Ready to focus?', 'info');
+                    this.switchTimerMode('work');
+                }
+
+                // Play notification sound
+                if (this.timer.settings.soundNotifications) {
+                    this.playNotificationSound();
+                }
+
+                this.updateTimerStats();
+                this.saveData();
+                this.updateDashboard();
+
+                // Refresh charts if stats panel is active
+                if (this.currentView === 'stats') {
+                    this.refreshCharts();
+                }
+
+                // Reset UI
+                document.getElementById('timer-start').classList.remove('hidden');
+                document.getElementById('timer-pause').classList.add('hidden');
+            }
+
+            autoTransitionToBreak() {
+                // Determine break type based on session count
+                const shouldTakeLongBreak = (this.timer.sessionCount % this.timer.settings.sessionsUntilLongBreak === 0);
+                const breakMode = shouldTakeLongBreak ? 'long-break' : 'short-break';
+                
+                this.switchTimerMode(breakMode);
+                
+                // Auto-start if enabled
+                if (this.timer.settings.autoStartBreaks) {
+                    setTimeout(() => {
+                        this.startTimer();
+                    }, 1000);
+                }
+            }
+
+            updateTimerStats() {
+                const today = this.getLocalDateString();
+                const todayStats = this.data.dailyStats[today] || { focusMinutes: 0 };
+                
+                document.getElementById('sessions-today').textContent = this.timer.completedSessions;
+                document.getElementById('current-streak').textContent = this.timer.streak;
+                document.getElementById('total-focus-time').textContent = 
+                    Math.floor(todayStats.focusMinutes / 60) + 'h ' + (todayStats.focusMinutes % 60) + 'm';
+                document.getElementById('current-session').textContent = 
+                    `${(this.timer.sessionCount % this.timer.settings.sessionsUntilLongBreak) + 1}/${this.timer.settings.sessionsUntilLongBreak}`;
+            }
+
+            showNotification(message, type = 'info') {
+                const banner = document.getElementById('notification-banner');
+                const content = document.getElementById('notification-content');
+                
+                content.textContent = message;
+                banner.className = `notification-banner ${type} show`;
+                
+                setTimeout(() => {
+                    banner.classList.remove('show');
+                }, 4000);
+            }
+
+            playNotificationSound() {
+                // Create a simple beep sound using Web Audio API
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                } catch (error) {
+                    console.log('Audio notification not supported');
+                }
+            }
+
+            loadTimerSettings() {
+                const savedSettings = localStorage.getItem('taskmaster-timer-settings');
+                if (savedSettings) {
+                    const settings = JSON.parse(savedSettings);
+                    this.timer.settings = { ...this.timer.settings, ...settings };
+                    
+                    // Update UI with saved settings
+                    document.getElementById('work-duration').value = this.timer.settings.workDuration;
+                    document.getElementById('short-break-duration').value = this.timer.settings.shortBreakDuration;
+                    document.getElementById('long-break-duration').value = this.timer.settings.longBreakDuration;
+                    document.getElementById('sessions-until-long-break').value = this.timer.settings.sessionsUntilLongBreak;
+                    document.getElementById('auto-start-breaks').checked = this.timer.settings.autoStartBreaks;
+                    document.getElementById('sound-notifications').checked = this.timer.settings.soundNotifications;
+                    document.getElementById('ambient-sound').value = this.timer.settings.ambientSound || 'none';
+                    document.getElementById('focus-reminders').checked = this.timer.settings.focusReminders;
+                }
+                
+                // Initialize preset UI
+                document.querySelector(`[data-preset="${this.timer.currentPreset}"]`)?.classList.add('active');
+                
+                this.setTimerForCurrentMode();
+                this.updateTimerDisplay();
+                this.updateModeUI();
+                this.updateProgress();
+            }
+
+            saveTimerSettings() {
+                localStorage.setItem('taskmaster-timer-settings', JSON.stringify(this.timer.settings));
+            }
+            
+            // Timer Preset Management
+            applyPreset(presetName) {
+                if (!this.timer.isRunning) {
+                    const preset = this.timer.presets[presetName];
+                    if (preset) {
+                        this.timer.currentPreset = presetName;
+                        this.timer.settings.workDuration = preset.work;
+                        this.timer.settings.shortBreakDuration = preset.shortBreak;
+                        this.timer.settings.longBreakDuration = preset.longBreak;
+                        this.timer.settings.sessionsUntilLongBreak = preset.sessions;
+                        
+                        // Update UI inputs
+                        document.getElementById('work-duration').value = preset.work;
+                        document.getElementById('short-break-duration').value = preset.shortBreak;
+                        document.getElementById('long-break-duration').value = preset.longBreak;
+                        document.getElementById('sessions-until-long-break').value = preset.sessions;
+                        
+                        // Update preset buttons
+                        document.querySelectorAll('.preset-btn').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        document.querySelector(`[data-preset="${presetName}"]`).classList.add('active');
+                        
+                        // Reset timer with new duration
+                        this.setTimerForCurrentMode();
+                        this.updateTimerDisplay();
+                        this.updateProgress();
+                        
+                        this.saveTimerSettings();
+                        this.showNotification(`🔄 Applied ${presetName} preset`, 'success');
+                    }
+                }
+            }
+            
+            // Focus Mode Management
+            enterFocusMode() {
+                this.timer.focusMode = true;
+                document.getElementById('focus-mode-overlay').classList.add('active');
+                document.body.style.overflow = 'hidden';
+                
+                // Sync focus mode display
+                this.updateTimerDisplay();
+                
+                // Update focus controls
+                const focusPauseBtn = document.getElementById('focus-pause');
+                if (this.timer.isRunning) {
+                    focusPauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                } else {
+                    focusPauseBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+                }
+                
+                this.showNotification('🎯 Entered focus mode - minimize distractions!', 'info');
+            }
+            
+            exitFocusMode() {
+                this.timer.focusMode = false;
+                document.getElementById('focus-mode-overlay').classList.remove('active');
+                document.body.style.overflow = '';
+            }
+            
+            // Ambient Sound Management
+            updateAmbientSound() {
+                // Stop current ambient sound
+                if (this.timer.ambientAudio) {
+                    this.timer.ambientAudio.pause();
+                    this.timer.ambientAudio = null;
+                }
+                
+                // Start new ambient sound if running and not 'none'
+                if (this.timer.isRunning && this.timer.settings.ambientSound !== 'none') {
+                    this.startAmbientSound(this.timer.settings.ambientSound);
+                }
+            }
+            
+            startAmbientSound(soundType) {
+                // Create artificial ambient sound using Web Audio API
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    // Different sound profiles
+                    switch (soundType) {
+                        case 'rain':
+                            this.createWhiteNoise(audioContext, gainNode, 0.1);
+                            break;
+                        case 'forest':
+                            this.createNatureSound(audioContext, gainNode, 0.08);
+                            break;
+                        case 'ocean':
+                            this.createOceanSound(audioContext, gainNode, 0.12);
+                            break;
+                        case 'cafe':
+                            this.createCafeSound(audioContext, gainNode, 0.06);
+                            break;
+                    }
+                } catch (error) {
+                    console.log('Ambient sound not supported:', error);
+                }
+            }
+            
+            createWhiteNoise(audioContext, gainNode, volume) {
+                const bufferSize = 4096;
+                const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = Math.random() * 2 - 1;
+                }
+                
+                const whiteNoise = audioContext.createBufferSource();
+                whiteNoise.buffer = noiseBuffer;
+                whiteNoise.loop = true;
+                whiteNoise.connect(gainNode);
+                gainNode.gain.value = volume;
+                whiteNoise.start();
+                
+                this.timer.ambientAudio = whiteNoise;
+            }
+            
+            createNatureSound(audioContext, gainNode, volume) {
+                // Create a more complex nature-like sound
+                this.createWhiteNoise(audioContext, gainNode, volume * 0.7);
+            }
+            
+            createOceanSound(audioContext, gainNode, volume) {
+                // Create a wave-like sound
+                this.createWhiteNoise(audioContext, gainNode, volume * 0.8);
+            }
+            
+            createCafeSound(audioContext, gainNode, volume) {
+                // Create a subtle background noise
+                this.createWhiteNoise(audioContext, gainNode, volume * 0.5);
+            }
+
+            updateDashboard() {
+                // Calculate today's completed tasks
+                const today = this.getLocalDateString();
+                const todayCompleted = this.data.dailyStats[today] ? this.data.dailyStats[today].completed : 0;
+                const todayTotal = this.data.dailyStats[today] ? this.data.dailyStats[today].tasks : 0;
+
+                const stats = {
+                    'total-tasks': this.data.tasks.length,
+                    'completion-rate': this.data.tasks.length > 0 ?
+                        Math.round((this.data.completedTasks / this.data.tasks.length) * 100) + '%' : '0%',
+                    'focus-time': Math.floor(this.data.focusTime / 60) + 'h ' + (this.data.focusTime % 60) + 'm',
+                    'streak-days': this.data.streak,
+                    'productivity-score': this.calculateProductivityScore() + '%'
+                };
+
+                Object.entries(stats).forEach(([id, value]) => {
+                    const element = document.getElementById(id);
+                    if (element) element.textContent = value;
+                });
+
+                // Update subtext elements
+                document.getElementById('completed-today').textContent = `COMPLETED ${todayCompleted}-${todayTotal} today`;
+                document.getElementById('focus-sessions').textContent = `${this.data.pomodoroSessions}-${this.data.pomodoroSessions} sessions`;
+
+                // Show/hide charts based on actual data existence
+                const hasStatsData = this.hasActualStatsData();
+
+                if (hasStatsData) {
+                    document.getElementById('stats-empty-state').classList.add('hidden');
+                    document.getElementById('charts-container').classList.remove('hidden');
+                } else {
+                    document.getElementById('stats-empty-state').classList.remove('hidden');
+                    document.getElementById('charts-container').classList.add('hidden');
+                }
+            }
+
+            hasActualStatsData() {
+                // Check if we have any actual daily stats data
+                const hasDailyData = Object.keys(this.data.dailyStats).some(date => {
+                    const stats = this.data.dailyStats[date];
+                    return stats.completed > 0 || stats.focusMinutes > 0;
+                });
+
+                // Check if we have any actual weekly stats data  
+                const hasWeeklyData = Object.keys(this.data.weeklyStats).some(week => {
+                    const stats = this.data.weeklyStats[week];
+                    return stats.completed > 0 || stats.focusMinutes > 0;
+                });
+
+                // Check if we have basic data
+                const hasBasicData = this.data.pomodoroSessions > 0 || this.data.completedTasks > 0;
+
+                return hasDailyData || hasWeeklyData || hasBasicData;
+            }
+
+            calculateProductivityScore() {
+                if (this.data.tasks.length === 0) return 0;
+                return Math.round((this.data.completedTasks / this.data.tasks.length) * 100);
+            }
+
+            initializeCharts() {
+                // Only initialize if we have actual stats data and charts container is visible
+                if (!this.hasActualStatsData() || document.getElementById('charts-container').classList.contains('hidden')) {
+                    return;
+                }
+
+                // Generate charts based on actual stats
+                this.createDailyChart();
+                this.createWeeklyChart();
+                this.createTrendsChart();
+                this.createProductivityChart();
+            }
+
+            createDailyChart() {
+                const ctx = document.getElementById('daily-chart')?.getContext('2d');
+                if (!ctx || this.charts.daily) return;
+
+                const labels = this.getDailyLabels();
+                const data = this.generateDailyData();
+
+                this.charts.daily = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Tasks Completed',
+                            data: data,
+                            borderColor: 'rgb(33, 150, 243)',
+                            backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            createWeeklyChart() {
+                const ctx = document.getElementById('weekly-chart')?.getContext('2d');
+                if (!ctx || this.charts.weekly) return;
+
+                this.charts.weekly = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{
+                            label: 'Focus Hours',
+                            data: this.generateWeeklyData(),
+                            backgroundColor: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            createTrendsChart() {
+                const ctx = document.getElementById('trends-chart')?.getContext('2d');
+                if (!ctx || this.charts.trends) return;
+
+                this.charts.trends = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{
+                            label: 'Productivity Trend',
+                            data: this.generateTrendData(),
+                            borderColor: 'rgb(76, 175, 80)',
+                            backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            createProductivityChart() {
+                const ctx = document.getElementById('productivity-chart')?.getContext('2d');
+                if (!ctx || this.charts.productivity) return;
+
+                const score = this.calculateProductivityScore();
+                this.charts.productivity = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Completed', 'Remaining'],
+                        datasets: [{
+                            data: [score, 100 - score],
+                            backgroundColor: ['#4CAF50', '#E0E0E0']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%'
+                    }
+                });
+            }
+
+            generateDailyData() {
+                // Generate data for the last 7 days based on actual activity
+                const data = [];
+                const today = new Date();
+
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    const dateKey = this.getLocalDateString(date);
+
+                    const dayStats = this.data.dailyStats[dateKey];
+                    data.push(dayStats ? dayStats.completed : 0);
+                }
+
+                return data;
+            }
+
+            generateWeeklyData() {
+                // Generate focus time data for configured weeks
+                const data = [];
+                const weeksCount = this.data.weekSetup ? this.data.weekSetup.weeksCount : 4;
+
+                for (let i = 0; i < Math.min(weeksCount, 4); i++) {
+                    const weekKey = `week-${i}`;
+                    const weekStats = this.data.weeklyStats[weekKey];
+                    data.push(weekStats ? Math.round(weekStats.focusMinutes / 60 * 10) / 10 : 0);
+                }
+
+                // Fill remaining slots with 0 if less than 4 weeks
+                while (data.length < 4) {
+                    data.push(0);
+                }
+
+                return data;
+            }
+
+            generateTrendData() {
+                // Generate productivity trend for configured weeks
+                const data = [];
+                const weeksCount = this.data.weekSetup ? this.data.weekSetup.weeksCount : 4;
+
+                for (let i = 0; i < Math.min(weeksCount, 4); i++) {
+                    const weekKey = `week-${i}`;
+                    const weekStats = this.data.weeklyStats[weekKey];
+
+                    if (weekStats && weekStats.tasks > 0) {
+                        const weekScore = Math.round((weekStats.completed / weekStats.tasks) * 100);
+                        data.push(weekScore);
+                    } else {
+                        data.push(0);
+                    }
+                }
+
+                // Fill remaining slots with 0 if less than 4 weeks
+                while (data.length < 4) {
+                    data.push(0);
+                }
+
+                return data;
+            }
+
+            getDailyLabels() {
+                // Generate labels for the last 7 days
+                const labels = [];
+                const today = new Date();
+
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    labels.push(date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
+                }
+
+                return labels;
+            }
+            
+            // Helper function to get local date string
+            getLocalDateString(date = new Date()) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            // Enhanced Reset Functionality
+            updateResetButton() {
+                const anyChecked = Array.from(document.querySelectorAll('#reset-modal input[type="checkbox"]'))
+                    .some(cb => cb.checked);
+                const confirmBtn = document.getElementById('confirm-reset');
+                confirmBtn.disabled = !anyChecked;
+                confirmBtn.style.opacity = anyChecked ? '1' : '0.5';
+            }
+            
+            resetEverything() {
+                const resetTasks = document.getElementById('reset-tasks').checked;
+                const resetStats = document.getElementById('reset-stats').checked;
+                const resetSchedule = document.getElementById('reset-schedule').checked;
+                const resetSettings = document.getElementById('reset-settings').checked;
+                
+                let resetItems = [];
+                
+                if (resetTasks) {
+                    this.data.tasks = [];
+                    this.data.weeklyTargets = {};
+                    this.data.dailyTasks = {};
+                    resetItems.push('Tasks & Targets');
+                }
+                
+                if (resetStats) {
+                    this.data.completedTasks = 0;
+                    this.data.focusTime = 0;
+                    this.data.pomodoroSessions = 0;
+                    this.data.streak = 0;
+                    this.data.dailyStats = {};
+                    this.data.weeklyStats = {};
+                    this.timer.completedSessions = 0;
+                    this.timer.sessionCount = 0;
+                    this.timer.streak = 0;
+                    resetItems.push('Statistics & Progress');
+                }
+                
+                if (resetSchedule) {
+                    this.data.weekSetup = null;
+                    this.currentWeek = 0;
+                    this.currentDay = 0;
+                    document.getElementById('week-setup-prompt').classList.remove('hidden');
+                    document.getElementById('week-content').classList.add('hidden');
+                    document.getElementById('day-setup-prompt').classList.remove('hidden');
+                    document.getElementById('day-content').classList.add('hidden');
+                    resetItems.push('Week Setup');
+                }
+                
+                if (resetSettings) {
+                    localStorage.removeItem('taskmaster-theme');
+                    localStorage.removeItem('taskmaster-visited');
+                    localStorage.removeItem('taskmaster-timer-settings');
+                    document.body.setAttribute('data-theme', 'light');
+                    document.querySelector('#theme-toggle i').className = 'fas fa-moon';
+                    // Reset timer to defaults
+                    this.timer.settings = {
+                        workDuration: 25,
+                        shortBreakDuration: 5,
+                        longBreakDuration: 15,
+                        sessionsUntilLongBreak: 4,
+                        autoStartBreaks: true,
+                        soundNotifications: true
+                    };
+                    this.loadTimerSettings();
+                    resetItems.push('Settings & Preferences');
+                }
+                
+                this.saveData();
+                this.updateDashboard();
+                this.updateTimerStats();
+                this.closeModal('reset-modal');
+                
+                // Show success message
+                this.showNotification(`✅ Successfully reset: ${resetItems.join(', ')}`, 'success');
+            }
+            
+            // Generate and download report
+            generateReport() {
+                const reportData = {
+                    generatedAt: new Date().toISOString(),
+                    summary: {
+                        totalTasks: this.data.tasks.length,
+                        completedTasks: this.data.completedTasks,
+                        completionRate: this.data.tasks.length > 0 ? Math.round((this.data.completedTasks / this.data.tasks.length) * 100) : 0,
+                        totalFocusTime: this.data.focusTime,
+                        pomodoroSessions: this.data.pomodoroSessions,
+                        currentStreak: this.data.streak,
+                        productivityScore: this.calculateProductivityScore()
+                    },
+                    weekSetup: this.data.weekSetup,
+                    dailyStats: this.data.dailyStats,
+                    weeklyStats: this.data.weeklyStats,
+                    weeklyTargets: this.data.weeklyTargets,
+                    dailyTasks: this.data.dailyTasks,
+                    timerSettings: this.timer.settings
+                };
+                
+                const jsonStr = JSON.stringify(reportData, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `taskmaster-report-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                this.showNotification('📥 Report downloaded successfully!', 'success');
+            }
+            
+            // Add weekly target function
+            addWeeklyTarget() {
+                document.getElementById('target-modal-title').innerHTML = '<i class="fas fa-plus"></i> Add Weekly Target';
+                document.getElementById('target-title').value = '';
+                document.getElementById('target-category').value = 'study';
+                document.getElementById('target-priority').value = 'medium';
+                document.getElementById('target-description').value = '';
+                this.showModal('target-modal');
+                window.currentTargetType = 'weekly';
+                window.currentTargetIndex = -1;
+            }
+            
+            // Add daily task function  
+            addDailyTask() {
+                document.getElementById('target-modal-title').innerHTML = '<i class="fas fa-plus"></i> Add Daily Task';
+                document.getElementById('target-title').value = '';
+                document.getElementById('target-category').value = 'study';
+                document.getElementById('target-priority').value = 'medium';
+                document.getElementById('target-description').value = '';
+                this.showModal('target-modal');
+                window.currentTargetType = 'daily';
+                window.currentTargetIndex = -1;
+            }
+
+            updateDailyStats(type, value = 1) {
+                const today = this.getLocalDateString();
+
+                if (!this.data.dailyStats[today]) {
+                    this.data.dailyStats[today] = { tasks: 0, completed: 0, focusMinutes: 0 };
+                }
+
+                switch (type) {
+                    case 'task':
+                        this.data.dailyStats[today].tasks += value;
+                        break;
+                    case 'completed':
+                        this.data.dailyStats[today].completed += value;
+                        break;
+                    case 'focus':
+                        this.data.dailyStats[today].focusMinutes += value;
+                        break;
+                }
+
+                // Also update weekly stats if week setup exists
+                if (this.data.weekSetup) {
+                    this.updateWeeklyStats(type, value);
+                }
+            }
+
+            updateWeeklyStats(type, value = 1) {
+                const weekKey = `week-${this.currentWeek}`;
+
+                if (!this.data.weeklyStats[weekKey]) {
+                    this.data.weeklyStats[weekKey] = { tasks: 0, completed: 0, focusMinutes: 0 };
+                }
+
+                switch (type) {
+                    case 'task':
+                        this.data.weeklyStats[weekKey].tasks += value;
+                        break;
+                    case 'completed':
+                        this.data.weeklyStats[weekKey].completed += value;
+                        break;
+                    case 'focus':
+                        this.data.weeklyStats[weekKey].focusMinutes += value;
+                        break;
+                }
+            }
+
+            refreshCharts() {
+                // Destroy existing charts and recreate them with new data
+                Object.values(this.charts).forEach(chart => {
+                    if (chart) chart.destroy();
+                });
+                this.charts = {};
+
+                // Recreate charts
+                setTimeout(() => {
+                    this.initializeCharts();
+                }, 100);
+            }
+
+            displayWeeklyTargets() {
+                const container = document.getElementById('weekly-targets-container');
+                const weekKey = `week-${this.currentWeek}`;
+                const targets = this.data.weeklyTargets[weekKey] || [];
+
+                container.innerHTML = '';
+
+                targets.forEach((target, index) => {
+                    const targetEl = document.createElement('div');
+                    targetEl.className = `target-item ${target.completed ? 'completed' : ''}`;
+                    targetEl.innerHTML = `
+                        <span class="target-text">${target.title}</span>
+                        <div class="target-actions">
+                            <button class="target-btn complete" onclick="toggleTargetComplete('${weekKey}', ${index})">
+                                ${target.completed ? '✓' : '○'}
+                            </button>
+                            <button class="target-btn delete" onclick="deleteTarget('${weekKey}', ${index})">×</button>
+                        </div>
+                    `;
+                    container.appendChild(targetEl);
+                });
+
+                const addButton = document.createElement('div');
+                addButton.className = 'target-item add-target';
+                addButton.onclick = () => this.addWeeklyTarget();
+                addButton.innerHTML = '<i class="fas fa-plus"></i> Click to add weekly targets and goals';
+                container.appendChild(addButton);
+            }
+
+            displayDailyTasks() {
+                const container = document.getElementById('daily-tasks-container');
+                const dayKey = `day-${this.currentDay}`;
+                const tasks = this.data.dailyTasks[dayKey] || [];
+
+                container.innerHTML = '';
+
+                tasks.forEach((task, index) => {
+                    const taskEl = document.createElement('div');
+                    taskEl.className = `target-item ${task.completed ? 'completed' : ''}`;
+                    taskEl.innerHTML = `
+                        <span class="target-text">${task.title}</span>
+                        <div class="target-actions">
+                            <button class="target-btn complete" onclick="toggleTaskComplete('${dayKey}', ${index})">
+                                ${task.completed ? '✓' : '○'}
+                            </button>
+                            <button class="target-btn delete" onclick="deleteTask('${dayKey}', ${index})">×</button>
+                        </div>
+                    `;
+                    container.appendChild(taskEl);
+                });
+
+                const addButton = document.createElement('div');
+                addButton.className = 'target-item add-target';
+                addButton.onclick = () => this.addDailyTask();
+                addButton.innerHTML = '<i class="fas fa-plus"></i> Click to add today\'s tasks';
+                container.appendChild(addButton);
+            }
+
+            addWeeklyTarget() {
+                this.showModal('target-modal');
+                document.getElementById('target-modal-title').innerHTML = '<i class="fas fa-plus"></i> Add Weekly Target';
+                this.currentTargetType = 'weekly';
+            }
+
+            addDailyTask() {
+                this.showModal('target-modal');
+                document.getElementById('target-modal-title').innerHTML = '<i class="fas fa-plus"></i> Add Daily Task';
+                this.currentTargetType = 'daily';
+            }
+
+            generateReport() {
+                // Gather comprehensive report data
+                const reportData = {
+                    generatedAt: new Date().toLocaleString(),
+                    summary: {
+                        totalTasks: this.data.tasks.length,
+                        completedTasks: this.data.completedTasks,
+                        completionRate: this.calculateProductivityScore() + '%',
+                        focusTimeHours: Math.round((this.data.focusTime / 60) * 10) / 10,
+                        pomodoroSessions: this.data.pomodoroSessions,
+                        streakDays: this.data.streak
+                    },
+                    weeklyTargets: this.data.weeklyTargets,
+                    dailyTasks: this.data.dailyTasks,
+                    dailyStats: this.data.dailyStats,
+                    weekSetup: this.data.weekSetup
+                };
+
+                // Create downloadable JSON report
+                const jsonStr = JSON.stringify(reportData, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+
+                // Create download link
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `TaskMaster-Report-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                // Show success message
+                this.showSuccessMessage('📄 Report exported successfully!');
+            }
+
+            showSuccessMessage(message) {
+                // Subtle success feedback using document title
+                const originalTitle = document.title;
+                document.title = message.replace(/[📄🎉✅]/g, '').trim();
+
+                // Reset title after 2 seconds
+                setTimeout(() => {
+                    document.title = originalTitle;
+                }, 2000);
+            }
+
+            resetEverything() {
+                this.showModal('reset-modal');
+                // Add small delay to ensure modal is fully rendered before setting up handlers
+                setTimeout(() => {
+                    this.setupResetOptions();
+                }, 50);
+            }
+
+            setupResetOptions() {
+                // Setup reset option event listeners
+                const checkboxes = document.querySelectorAll('#reset-modal input[type="checkbox"]');
+                const confirmBtn = document.getElementById('confirm-reset');
+
+                // Update confirm button state
+                const updateConfirmButton = () => {
+                    const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+                    confirmBtn.disabled = !anyChecked;
+                    confirmBtn.style.opacity = anyChecked ? '1' : '0.5';
+                };
+
+                checkboxes.forEach(cb => {
+                    cb.addEventListener('change', updateConfirmButton);
+                });
+
+                // Select all/none buttons
+                document.getElementById('select-all-reset').onclick = () => {
+                    checkboxes.forEach(cb => cb.checked = true);
+                    updateConfirmButton();
+                };
+
+                document.getElementById('select-none-reset').onclick = () => {
+                    checkboxes.forEach(cb => cb.checked = false);
+                    updateConfirmButton();
+                };
+
+                // Backup button
+                document.getElementById('backup-before-reset').onclick = () => {
+                    this.generateReport();
+                };
+
+                // Confirm reset
+                document.getElementById('confirm-reset').onclick = () => {
+                    this.performReset();
+                };
+
+                updateConfirmButton();
+            }
+
+            performReset() {
+                const resetTasks = document.getElementById('reset-tasks').checked;
+                const resetStats = document.getElementById('reset-stats').checked;
+                const resetSchedule = document.getElementById('reset-schedule').checked;
+                const resetSettings = document.getElementById('reset-settings').checked;
+
+                let resetItems = [];
+
+                if (resetTasks) {
+                    this.data.tasks = [];
+                    this.data.completedTasks = 0;
+                    this.data.dailyTasks = {};
+                    this.data.weeklyTargets = {};
+                    resetItems.push('tasks & targets');
+                }
+
+                if (resetStats) {
+                    this.data.focusTime = 0;
+                    this.data.pomodoroSessions = 0;
+                    this.data.streak = 0;
+                    this.data.dailyStats = {};
+                    this.data.weeklyStats = {};
+                    resetItems.push('statistics & progress');
+                }
+
+                if (resetSchedule) {
+                    this.data.weekSetup = null;
+                    this.currentWeek = 0;
+                    this.currentDay = 0;
+                    resetItems.push('week setup');
+                }
+
+                if (resetSettings) {
+                    localStorage.removeItem('taskmaster-visited');
+                    localStorage.removeItem('taskmaster-theme');
+                    resetItems.push('settings & preferences');
+                }
+
+                // Save the updated data
+                this.saveData();
+
+                // Close modal and refresh
+                this.closeModal('reset-modal');
+
+                // Show success message
+                const message = `✅ Reset complete! Cleared: ${resetItems.join(', ')}`;
+                this.showSuccessMessage(message);
+
+                // Refresh the app state
+                setTimeout(() => {
+                    if (resetSettings || resetSchedule) {
+                        location.reload(); // Full reload needed for settings/schedule changes
+                    } else {
+                        // Partial refresh
+                        this.updateDashboard();
+                        if (this.currentView === 'stats') {
+                            this.refreshCharts();
+                        }
+                        if (resetSchedule) {
+                            document.getElementById('week-setup-prompt').classList.remove('hidden');
+                            document.getElementById('week-content').classList.add('hidden');
+                            document.getElementById('day-setup-prompt').classList.remove('hidden');
+                            document.getElementById('day-content').classList.add('hidden');
+                        }
+                    }
+                }, 1500);
+            }
+
+            getLocalDateString(date = new Date()) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+        }
+
+        // Global functions for onclick handlers
+        function addWeeklyTarget() {
+            app.addWeeklyTarget();
+        }
+
+        function addDailyTask() {
+            app.addDailyTask();
+        }
+
+        function toggleTargetComplete(weekKey, index) {
+            app.data.weeklyTargets[weekKey][index].completed = !app.data.weeklyTargets[weekKey][index].completed;
+            app.saveData();
+            app.displayWeeklyTargets();
+            app.updateDashboard();
+        }
+
+        function toggleTaskComplete(dayKey, index) {
+            const wasCompleted = app.data.dailyTasks[dayKey][index].completed;
+            app.data.dailyTasks[dayKey][index].completed = !wasCompleted;
+
+            if (!wasCompleted) {
+                app.data.completedTasks++;
+                app.updateDailyStats('completed', 1);
+            } else {
+                app.data.completedTasks--;
+                app.updateDailyStats('completed', -1);
+            }
+
+            app.saveData();
+            app.displayDailyTasks();
+            app.updateDashboard();
+
+            // Refresh charts if stats panel is active
+            if (app.currentView === 'stats') {
+                app.refreshCharts();
+            }
+        }
+
+        function deleteTarget(weekKey, index) {
+            app.data.weeklyTargets[weekKey].splice(index, 1);
+            app.saveData();
+            app.displayWeeklyTargets();
+            app.updateDashboard();
+        }
+
+        function deleteTask(dayKey, index) {
+            if (app.data.dailyTasks[dayKey][index].completed) {
+                app.data.completedTasks--;
+            }
+            app.data.dailyTasks[dayKey].splice(index, 1);
+            app.saveData();
+            app.displayDailyTasks();
+            app.updateDashboard();
+        }
+
+        function closeTargetModal() {
+            app.closeModal('target-modal');
+        }
+
+        function saveTarget() {
+            const title = document.getElementById('target-title').value.trim();
+            const category = document.getElementById('target-category').value;
+            const priority = document.getElementById('target-priority').value;
+            const description = document.getElementById('target-description').value.trim();
+
+            if (!title) {
+                // Show inline validation error
+                const titleInput = document.getElementById('target-title');
+                titleInput.style.border = '2px solid var(--warning)';
+                titleInput.placeholder = 'Target title is required';
+                titleInput.focus();
+
+                // Reset styling after 3 seconds
+                setTimeout(() => {
+                    titleInput.style.border = '';
+                    titleInput.placeholder = 'Enter target title...';
+                }, 3000);
+                return;
+            }
+
+            const target = {
+                title,
+                category,
+                priority,
+                description,
+                completed: false,
+                createdAt: new Date().toLocaleString()
+            };
+
+            if (app.currentTargetType === 'weekly') {
+                const weekKey = `week-${app.currentWeek}`;
+                if (!app.data.weeklyTargets[weekKey]) {
+                    app.data.weeklyTargets[weekKey] = [];
+                }
+                app.data.weeklyTargets[weekKey].push(target);
+                app.displayWeeklyTargets();
+            } else {
+                const dayKey = `day-${app.currentDay}`;
+                if (!app.data.dailyTasks[dayKey]) {
+                    app.data.dailyTasks[dayKey] = [];
+                }
+                app.data.dailyTasks[dayKey].push(target);
+                app.data.tasks.push(target);
+
+                // Track daily task creation
+                app.updateDailyStats('task', 1);
+
+                app.displayDailyTasks();
+            }
+
+            app.saveData();
+            app.updateDashboard();
+            app.closeModal('target-modal');
+
+            // Clear form
+            document.getElementById('target-title').value = '';
+            document.getElementById('target-description').value = '';
+        }
+
+        // Load saved theme immediately
+        const savedTheme = localStorage.getItem('taskmaster-theme');
+        if (savedTheme) {
+            document.body.setAttribute('data-theme', savedTheme);
+        }
+        
+        // Initialize the app
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new TaskMasterApp();
+            
+            // Update theme toggle icon after app initialization
+            if (savedTheme) {
+                document.querySelector('#theme-toggle i').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        });
+    </script>
+</body>
+
+</html>
